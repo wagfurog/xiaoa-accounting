@@ -1,0 +1,165 @@
+/* ========== 记账表单 ========== */
+.add-expense {
+  padding: 4px 0;
+}
+
+/* 金额区域 */
+.amount-section {
+  margin-bottom: 20px;
+}
+
+.amount-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.amount-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  transition: border-color 0.2s ease;
+}
+
+.amount-input-wrapper:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+.currency-sign {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.amount-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  font-family: inherit;
+  -moz-appearance: textfield;
+}
+
+.amount-input::-webkit-outer-spin-button,
+.amount-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.amount-input::placeholder {
+  color: var(--text-hint);
+  font-weight: 400;
+}
+
+/* 分类区域 */
+.category-section {
+  margin-bottom: 20px;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.l2-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.category-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.category-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.cat-emoji {
+  font-size: 24px;
+}
+
+.cat-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* 已选分类 */
+.selected-category {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px;
+  border: 1.5px solid var(--border);
+}
+
+.l1-selected {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.change-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-hint);
+  margin-left: 4px;
+}
+
+/* 日期 + 备注 */
+.form-row {
+  margin-bottom: 16px;
+}
+
+.date-input {
+  max-width: 200px;
+}
+
+/* 提交按钮 */
+.submit-btn {
+  margin-top: 24px;
+  padding: 14px;
+  font-size: 16px;
+}

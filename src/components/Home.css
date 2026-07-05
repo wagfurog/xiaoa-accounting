@@ -1,0 +1,72 @@
+/* ========== 首页 ========== */
+.home {
+  padding-bottom: 20px;
+}
+
+/* 今日概览卡片 */
+.today-card {
+  background: linear-gradient(135deg, #4F6EF7 0%, #6C8CFF 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(79, 110, 247, 0.25);
+}
+
+.today-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.today-label {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.today-date {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.today-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.today-amount .currency {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.today-amount .value {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.today-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.today-count {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 快捷记账区域 */
+.quick-add {
+  padding: 16px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text);
+}
