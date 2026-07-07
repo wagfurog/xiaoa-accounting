@@ -76,23 +76,27 @@ xiaoa-accounting/
 ├── electron/
 │   ├── main.ts          # Electron 主进程
 │   ├── preload.ts       # 安全桥接层（IPC）
-│   └── database.ts      # 数据库操作（CRUD）
+│   └── database.ts      # 数据库操作（CRUD + 版本迁移）
 ├── src/
 │   ├── main.tsx         # React 入口
-│   ├── App.tsx          # 主框架 + 底部导航
+│   ├── App.tsx          # 主框架 + 底部导航 + Error Boundary
 │   ├── App.css          # 全局样式 + CSS 变量
-│   ├── types.ts         # TypeScript 类型定义
+│   ├── types.ts         # TypeScript 类型定义（共享类型，electron 端复用）
 │   ├── categories.ts    # 内置分类数据
+│   ├── utils.ts         # 通用工具（本地日期等）
 │   ├── hooks/
-│   │   └── useDatabase.ts  # 数据库操作 Hook
+│   │   ├── useDatabase.ts  # 数据库操作 Hook
+│   │   └── useToast.ts     # Toast 提示 Hook（防内存泄漏）
 │   └── components/
 │       ├── Home.tsx/css      # 首页：今日概览 + 快捷记账
 │       ├── AddExpense.tsx/css # 记账表单组件
 │       ├── ExpenseList.tsx/css # 历史记录列表
-│       └── Statistics.tsx/css  # 月度统计图表
+│       ├── Statistics.tsx/css  # 月度统计图表
+│       ├── ErrorBoundary.tsx/css # 错误边界
 ├── package.json
 ├── vite.config.ts
 ├── tsconfig.json
+├── tsconfig.node.json
 └── index.html
 ```
 
@@ -108,3 +112,25 @@ xiaoa-accounting/
 ---
 
 **小A记账** — 让每一笔花销都有迹可循 💰
+
+---
+
+## 更新日志
+
+### v1.0.1 (2026-07-07)
+
+**Bug 修复**
+
+- 🐛 修复 macOS 下关闭窗口后数据库被关闭，从 Dock 重新打开时崩溃的问题
+- 🐛 修复 UTC 时区导致的日期偏差：凌晨 0:00–7:59 期间"今日支出"显示错误、默认日期为昨天、列表"今天/昨天"标签错乱
+
+**稳定性**
+
+- 🛡️ 新增 Error Boundary 错误边界组件，防止局部异常导致白屏
+- 🧹 Toast 提示 Hook 增加组件卸载时定时器清理，避免内存泄漏
+- 🗄️ 数据库新增版本管理（`db_meta` 表），支持未来平滑升级表结构
+
+**代码质量**
+
+- 📦 消除 `Expense`/`ExpenseInput`/`ExpenseFilter`/`MonthlyStat` 类型在前后端的重复定义，统一从 `src/types.ts` 导入
+- 🔧 `vite.config.ts` 中 `__dirname` 改为 ESM 标准写法 `fileURLToPath`

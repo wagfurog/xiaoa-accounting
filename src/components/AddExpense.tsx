@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { categories } from '../categories'
 import { useExpenseActions } from '../hooks/useDatabase'
+import { useToast } from '../hooks/useToast'
+import { getLocalDate } from '../utils'
 import './AddExpense.css'
 
 interface Props {
@@ -13,16 +15,11 @@ export default function AddExpense({ onSuccess }: Props) {
   const [amount, setAmount] = useState('')
   const [selectedL1, setSelectedL1] = useState('')
   const [selectedL2, setSelectedL2] = useState('')
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(getLocalDate)
   const [note, setNote] = useState('')
-  const [toast, setToast] = useState('')
+  const { message: toast, show: showToast } = useToast()
 
   const activeL1 = categories.find(c => c.name === selectedL1)
-
-  function showToast(msg: string) {
-    setToast(msg)
-    setTimeout(() => setToast(''), 2000)
-  }
 
   async function handleSubmit() {
     const numAmount = parseFloat(amount)
@@ -49,7 +46,7 @@ export default function AddExpense({ onSuccess }: Props) {
       setSelectedL1('')
       setSelectedL2('')
       setNote('')
-      setDate(new Date().toISOString().slice(0, 10))
+      setDate(getLocalDate())
       onSuccess?.()
     } else {
       showToast('❌ 保存失败，请重试')

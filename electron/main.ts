@@ -13,6 +13,14 @@ import {
 } from './database'
 
 let mainWindow: BrowserWindow | null = null
+let dbInitialized = false
+
+async function ensureDatabase() {
+  if (!dbInitialized) {
+    await initDatabase()
+    dbInitialized = true
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -74,7 +82,7 @@ function registerIpcHandlers() {
 
 // ---------- App 生命周期 ----------
 app.whenReady().then(async () => {
-  await initDatabase()
+  await ensureDatabase()
   registerIpcHandlers()
   createWindow()
 
@@ -86,8 +94,9 @@ app.whenReady().then(async () => {
 })
 
 app.on('window-all-closed', () => {
-  closeDatabase()
+  // macOS 保留数据库连接，以备用户从 Dock 重新打开窗口
   if (process.platform !== 'darwin') {
+    closeDatabase()
     app.quit()
   }
 })

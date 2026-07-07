@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Home from './components/Home'
 import ExpenseList from './components/ExpenseList'
 import Statistics from './components/Statistics'
+import ErrorBoundary from './components/ErrorBoundary'
 
 type Tab = 'home' | 'list' | 'stats'
 
@@ -12,9 +13,11 @@ export default function App() {
     <div className="app">
       {/* 主内容区 */}
       <main className="main-content">
-        {activeTab === 'home' && <Home />}
-        {activeTab === 'list' && <ExpenseList />}
-        {activeTab === 'stats' && <Statistics />}
+        <ErrorBoundary>
+          {activeTab === 'home' && <Home />}
+          {activeTab === 'list' && <ExpenseList />}
+          {activeTab === 'stats' && <Statistics />}
+        </ErrorBoundary>
       </main>
 
       {/* 底部导航栏 */}

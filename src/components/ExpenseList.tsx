@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useExpenses, useExpenseActions } from '../hooks/useDatabase'
+import { useToast } from '../hooks/useToast'
 import { categories, getAllL1Names, getL1Emoji, getL2Emoji } from '../categories'
+import { getLocalDate, toLocalDateString } from '../utils'
 import './ExpenseList.css'
 
 export default function ExpenseList() {
@@ -9,7 +11,7 @@ export default function ExpenseList() {
 
   const [filterL1, setFilterL1] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
-  const [toast, setToast] = useState('')
+  const { message: toast, show: showToast } = useToast()
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const doRefresh = useCallback(() => {
@@ -22,11 +24,6 @@ export default function ExpenseList() {
   useEffect(() => {
     doRefresh()
   }, [doRefresh])
-
-  function showToast(msg: string) {
-    setToast(msg)
-    setTimeout(() => setToast(''), 2000)
-  }
 
   async function handleDelete(id: number) {
     setDeletingId(id)
@@ -42,16 +39,13 @@ export default function ExpenseList() {
 
   function formatDate(dateStr: string): string {
     const d = new Date(dateStr)
-    const now = new Date()
-    const yesterday = new Date(now)
+    const todayStr = getLocalDate()
+    const yesterday = new Date()
     yesterday.setDate(yesterday.getDate() - 1)
+    const yesterdayStr = toLocalDateString(yesterday)
 
-    const dateOnly = dateStr
-    const todayStr = now.toISOString().slice(0, 10)
-    const yesterdayStr = yesterday.toISOString().slice(0, 10)
-
-    if (dateOnly === todayStr) return '今天'
-    if (dateOnly === yesterdayStr) return '昨天'
+    if (dateStr === todayStr) return '今天'
+    if (dateStr === yesterdayStr) return '昨天'
 
     return d.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
   }

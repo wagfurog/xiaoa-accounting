@@ -1,6 +1,6 @@
 {
   "name": "xiaoa-accounting",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "小A记账 - 轻量级个人记账桌面应用",
   "main": "dist-electron/main.js",
   "scripts": {

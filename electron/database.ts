@@ -2,9 +2,19 @@ import initSqlJs, { Database as SqlJsDatabase, SqlJsStatic } from 'sql.js'
 import path from 'path'
 import fs from 'fs'
 import { app } from 'electron'
+import type { Expense, ExpenseInput, ExpenseFilter, MonthlyStat } from '../src/types'
 
 let db: SqlJsDatabase
 let SQL: SqlJsStatic
+
+/** 获取本地日期字符串 YYYY-MM-DD（避免 UTC 时区偏差） */
+function getLocalDate(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
 
 /** 获取数据库文件路径（用户数据目录下） */
 function getDbPath(): string {
@@ -20,6 +30,9 @@ function saveToDisk(): void {
   fs.writeFileSync(dbPath, buffer)
 }
 
+/** 数据库当前版本号 */
+const DB_VERSION = 1
+
 /** 初始化数据库连接并建表 */
 export async function initDatabase(): Promise<void> {
   SQL = await initSqlJs()
@@ -33,50 +46,63 @@ export async function initDatabase(): Promise<void> {
     db = new SQL.Database()
   }
 
-  // 建表
+  // 确保版本表存在
   db.run(`
-    CREATE TABLE IF NOT EXISTS expenses (
-      id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      amount      REAL    NOT NULL,
-      category_l1 TEXT    NOT NULL,
-      category_l2 TEXT    NOT NULL,
-      date        TEXT    NOT NULL,
-      note        TEXT    DEFAULT '',
-      created_at  TEXT    DEFAULT (datetime('now','localtime'))
+    CREATE TABLE IF NOT EXISTS db_meta (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
     )
   `)
+
+  // 读取已安装的版本号
+  const installedVersion = getDbVersion()
+  if (installedVersion < DB_VERSION) {
+    runMigrations(installedVersion)
+  }
+
   saveToDisk()
 }
 
-export interface Expense {
-  id: number
-  amount: number
-  category_l1: string
-  category_l2: string
-  date: string
-  note: string
-  created_at: string
+/** 获取数据库当前版本 */
+function getDbVersion(): number {
+  try {
+    const result = db.exec("SELECT value FROM db_meta WHERE key = 'version'")
+    if (result && result.length > 0 && result[0].values.length > 0) {
+      return parseInt(result[0].values[0][0] as string, 10)
+    }
+  } catch {
+    // 表或记录不存在
+  }
+  return 0
 }
 
-export interface ExpenseInput {
-  amount: number
-  category_l1: string
-  category_l2: string
-  date: string
-  note?: string
+/** 按版本顺序执行迁移 */
+function runMigrations(fromVersion: number): void {
+  // 版本 0 → 1：首次初始化（v1.0 发布时版本）
+  if (fromVersion < 1) {
+    db.run(`
+      CREATE TABLE IF NOT EXISTS expenses (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        amount      REAL    NOT NULL,
+        category_l1 TEXT    NOT NULL,
+        category_l2 TEXT    NOT NULL,
+        date        TEXT    NOT NULL,
+        note        TEXT    DEFAULT '',
+        created_at  TEXT    DEFAULT (datetime('now','localtime'))
+      )
+    `)
+  }
+
+  // 未来版本迁移在此添加：
+  // if (fromVersion < 2) {
+  //   db.run(`ALTER TABLE expenses ADD COLUMN tag TEXT DEFAULT ''`)
+  // }
+
+  // 更新版本号
+  db.run("INSERT OR REPLACE INTO db_meta (key, value) VALUES ('version', ?)", [String(DB_VERSION)])
 }
 
-export interface ExpenseFilter {
-  category_l1?: string
-  month?: string
-  page?: number
-  pageSize?: number
-}
-
-export interface MonthlyStat {
-  category_l1: string
-  total: number
-}
+// 类型定义统一从 src/types.ts 导入，此处不再重复定义
 
 /** 辅助：将 db.exec 结果转为对象数组 */
 function rowsToObjects<T>(result: { columns: string[]; values: unknown[][] }[]): T[] {
@@ -116,7 +142,7 @@ export function addExpense(input: ExpenseInput): number {
 
 /** 查询今日总支出 */
 export function getTodayTotal(): number {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = getLocalDate()
   const result = db.exec('SELECT COALESCE(SUM(amount), 0) as total FROM expenses WHERE date = $date', {
     $date: today,
   })
@@ -126,7 +152,7 @@ export function getTodayTotal(): number {
 
 /** 查询今日记录数 */
 export function getTodayCount(): number {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = getLocalDate()
   const result = db.exec('SELECT COUNT(*) as cnt FROM expenses WHERE date = $date', {
     $date: today,
   })
